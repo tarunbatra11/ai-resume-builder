@@ -1,0 +1,3 @@
+# Run both services using the shared project configuration.
+include:
+  - path: ../docker-compose.yml

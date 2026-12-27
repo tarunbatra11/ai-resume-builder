@@ -1,0 +1,35 @@
+name: ai-resume-builder
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "${BACKEND_PORT:-8001}:8000"
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - resume-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8081}:8081"
+    environment:
+      EXPO_PUBLIC_API_URL: "${EXPO_PUBLIC_API_URL:-http://localhost:8001}"
+      EXPO_PACKAGER_PROXY_URL: "${EXPO_PACKAGER_PROXY_URL:-http://localhost:8081}"
+      CI: "1"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  resume-data:
